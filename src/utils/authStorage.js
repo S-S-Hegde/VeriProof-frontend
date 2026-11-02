@@ -1,5 +1,13 @@
+// D:/fullstack workshop/main project/frontend/src/utils/authStorage.js
+
 export const USER_INFO_KEY = "userInfo";
 export const LOGIN_TIMESTAMP_KEY = "loginTimestamp";
+export const VP_SESSION_INTRO_SEEN_KEY = "vp-session-intro-seen";
+
+/**
+ * Robust, synchronous client-side storage utility for VeriProof.
+ * Preserves all session intro logic and safely manages local authentication tokens.
+ */
 
 export const getStoredToken = () => {
   try {
@@ -62,7 +70,7 @@ export const persistUserSession = (user) => {
       localStorage.setItem("token", user.token);
     }
     localStorage.setItem(LOGIN_TIMESTAMP_KEY, Date.now().toString());
-    sessionStorage.setItem("vp-session-intro-seen", "true");
+    sessionStorage.setItem(VP_SESSION_INTRO_SEEN_KEY, "true");
   } catch (_) {}
 };
 
@@ -72,7 +80,54 @@ export const clearUserSession = () => {
     localStorage.removeItem(LOGIN_TIMESTAMP_KEY);
     localStorage.removeItem("token");
     localStorage.removeItem("auth_token");
-    localStorage.clear();
-    sessionStorage.clear();
+    sessionStorage.removeItem(VP_SESSION_INTRO_SEEN_KEY);
+    sessionStorage.removeItem("token");
   } catch (_) {}
+};
+
+export const isLoggedIn = () => {
+  try {
+    const token = getStoredToken();
+    return Boolean(token && token !== "undefined" && token !== "null");
+  } catch (_) {
+    return false;
+  }
+};
+
+export const getUserInfo = () => {
+  try {
+    const user = getStoredUser();
+    if (!user || typeof user !== "object") return null;
+    return {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      token: user.token
+    };
+  } catch (_) {
+    return null;
+  }
+};
+
+export const setUserInfo = (user, token) => {
+  try {
+    if (user && typeof user === "object") {
+      const userInfo = {
+        ...user,
+        token: token || user.token
+      };
+      localStorage.setItem(USER_INFO_KEY, JSON.stringify(userInfo));
+      if (userInfo.token) {
+        localStorage.setItem("token", userInfo.token);
+      }
+      return true;
+    }
+    return false;
+  } catch (_) {
+    return false;
+  }
+};
+
+export const clearAllStorage = () => {
+  clearUserSession();
 };
