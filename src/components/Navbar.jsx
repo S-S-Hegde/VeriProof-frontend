@@ -22,6 +22,46 @@ import {
 } from "lucide-react";
 import { cldAvatar } from "../utils/cloudinaryImage";
 import ConfirmModal from "./ConfirmModal";
+import api from "../utils/api";
+
+const prefetchedRoutes = new Set();
+const prefetchRoute = (path) => {
+  if (!path || prefetchedRoutes.has(path)) return;
+  prefetchedRoutes.add(path);
+  switch (path) {
+    case "/dashboard":
+    case "/student-dashboard":
+      import("../pages/StudentDashboard");
+      api.prefetch("/api/users/profile");
+      api.prefetch("/api/projects/myprojects");
+      break;
+    case "/exams":
+      import("../pages/Exams");
+      api.prefetch("/api/users/profile/resume-analysis");
+      api.prefetch("/api/users/profile");
+      break;
+    case "/certifications":
+      import("../pages/CertificationsPage");
+      api.prefetch("/api/certificates");
+      break;
+    case "/skill-tree":
+      import("../pages/SkillTreePage");
+      api.prefetch("/api/skill-tree");
+      break;
+    case "/project-archive":
+      import("../pages/ProjectArchivePage");
+      api.prefetch("/api/projects/myprojects");
+      break;
+    case "/recruiter-dashboard":
+      import("../pages/InvestigatorHub");
+      break;
+    case "/verdicts":
+      import("../pages/VerdictsPage");
+      break;
+    default:
+      break;
+  }
+};
 
 /* ═══════════════════════════════════════════════════
    VeriProof Slim Sticky Navbar
@@ -134,6 +174,8 @@ const Navbar = () => {
                 <Link
                   key={link.name}
                   to={link.path}
+                  onMouseEnter={() => prefetchRoute(link.path)}
+                  onFocus={() => prefetchRoute(link.path)}
                   onClick={(e) => guard(e, link.path)}
                   className={`relative flex items-center gap-2 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.15em] transition-colors duration-200 rounded-md ${
                     active

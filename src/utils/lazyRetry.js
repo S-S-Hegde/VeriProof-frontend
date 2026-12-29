@@ -8,7 +8,7 @@ import React from "react";
  * @param {Function} componentImport Dynamic import function, e.g. () => import('./pages/Dashboard')
  * @returns {React.LazyExoticComponent}
  */
-export const lazyRetry = (componentImport, timeoutMs = 1500) =>
+export const lazyRetry = (componentImport, timeoutMs = 12000) =>
   React.lazy(async () => {
     try {
       const timeoutPromise = new Promise((_, reject) =>
@@ -20,7 +20,7 @@ export const lazyRetry = (componentImport, timeoutMs = 1500) =>
       sessionStorage.removeItem("vp_loading_fallback_triggered");
       return component;
     } catch (error) {
-      // If chunk load fails or stalls beyond 1.5s, force a hard reload once to get the latest assets
+      // If chunk load fails or stalls beyond timeout, force a hard reload once to get the latest assets
       const isStale = sessionStorage.getItem("retry_chunk_reload");
       if (!isStale) {
         sessionStorage.setItem("retry_chunk_reload", "true");

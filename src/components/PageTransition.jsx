@@ -12,35 +12,29 @@ import { motion, useReducedMotion } from "framer-motion";
 const pageVariants = {
   initial: {
     opacity: 0,
-    y: 16,
-    scale: 0.996,
+    y: 6,
   },
   animate: {
     opacity: 1,
     y: 0,
-    scale: 1,
     transition: {
-      duration: 0.4,
-      ease: [0.22, 1, 0.36, 1], // Fluid Apple/Vercel standard curve
-      when: "beforeChildren",
+      duration: 0.16,
+      ease: [0.22, 1, 0.36, 1],
     },
   },
   exit: {
     opacity: 0,
-    y: -8,
-    scale: 0.998,
     transition: {
-      duration: 0.15,
+      duration: 0.08,
       ease: [0.4, 0, 1, 1],
-      when: "afterChildren",
     },
   },
 };
 
 const reducedVariants = {
   initial: { opacity: 0 },
-  animate: { opacity: 1, transition: { duration: 0.25 } },
-  exit: { opacity: 0, transition: { duration: 0.15 } },
+  animate: { opacity: 1, transition: { duration: 0.12 } },
+  exit: { opacity: 0, transition: { duration: 0.08 } },
 };
 
 export default function PageTransition({ children }) {

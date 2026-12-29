@@ -10,8 +10,9 @@ const api = axios.create({
   timeout: 15000,
 });
 
-// ── In-Memory Ultra-Fast Cache Store ──
+// ── In-Memory Ultra-Fast Cache Store & In-Flight Deduplication ──
 const memoryCache = new Map();
+const inFlightRequests = new Map();
 const DEFAULT_TTL_MS = 60 * 1000; // 60 seconds fresh
 const MAX_STALE_MS = 10 * 60 * 1000; // 10 minutes max stale (serves instant UI)
 
@@ -143,33 +144,56 @@ api.get = async (url, config = {}) => {
     }
 
     // If cache is stale, trigger silent background revalidation without blocking UI
-    rawGet(url, { ...config, bypassCache: true })
-      .then((res) => {
-        memoryCache.set(key, {
-          data: res.data,
-          status: res.status,
-          statusText: res.statusText,
-          headers: res.headers,
-          timestamp: Date.now(),
+    if (!inFlightRequests.has(key)) {
+      const bgPromise = rawGet(url, { ...config, bypassCache: true })
+        .then((res) => {
+          memoryCache.set(key, {
+            data: res.data,
+            status: res.status,
+            statusText: res.statusText,
+            headers: res.headers,
+            timestamp: Date.now(),
+          });
+          return res;
+        })
+        .catch(() => {})
+        .finally(() => {
+          inFlightRequests.delete(key);
         });
-      })
-      .catch(() => {});
+      inFlightRequests.set(key, bgPromise);
+    }
 
     return { data: cached.data, status: cached.status, cached: true, isStale: true };
   }
 
+  // Deduplicate concurrent identical GET requests
+  if (inFlightRequests.has(key)) {
+    return inFlightRequests.get(key);
+  }
+
   // No valid cache, make network call and cache response
-  const res = await rawGet(url, config);
-  memoryCache.set(key, {
-    data: res.data,
-    status: res.status,
-    statusText: res.statusText,
-    headers: res.headers,
-    timestamp: Date.now(),
-  });
-  return res;
+  const requestPromise = rawGet(url, config)
+    .then((res) => {
+      memoryCache.set(key, {
+        data: res.data,
+        status: res.status,
+        statusText: res.statusText,
+        headers: res.headers,
+        timestamp: Date.now(),
+      });
+      return res;
+    })
+    .finally(() => {
+      inFlightRequests.delete(key);
+    });
+
+  inFlightRequests.set(key, requestPromise);
+  return requestPromise;
 };
 
 api.cachedGet = api.get;
+api.prefetch = (url, config = {}) => {
+  api.get(url, config).catch(() => {});
+};
 
 export default api;
