@@ -34,15 +34,9 @@ const Navbar = () => {
   const { theme, toggleTheme, THEMES } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
-  const [time, setTime] = useState(new Date());
   const [profileOpen, setProfileOpen] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const profileRef = useRef(null);
-
-  useEffect(() => {
-    const timer = setInterval(() => setTime(new Date()), 1000);
-    return () => clearInterval(timer);
-  }, []);
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -118,53 +112,17 @@ const Navbar = () => {
   const profileActions = [
     { name: "Protocols", path: isRecruiter ? "/recruiter-settings" : "/settings", icon: Settings },
     { name: "Analytics", path: "/analytics", icon: BarChart3 },
-    { name: "About_VeriProof", path: "/about", icon: Info },
+    { name: "About", path: "/about", icon: Info },
     { name: "Contact_Us", path: "/contact", icon: Mail },
   ];
 
   const isActive = (path) => location.pathname === path;
 
-  const logoDestination = !user
-    ? "/"
-    : isUnverifiedRecruiter
-    ? "/register"
-    : isRecruiter
-    ? "/recruiter-dashboard"
-    : "/dashboard";
-
   return (
     <>
       {/* ─── Slim Sticky Top Header (h-16) ─── */}
       <header className="h-16 flex items-center justify-between px-6 border-b border-slate-200/90 dark:border-slate-800/60 bg-white/75 dark:bg-slate-950/80 backdrop-blur-md z-50 sticky top-0 w-full transition-colors duration-200">
-        {/* ── Left: Logo + Forensic Status ── */}
-        <div className="flex items-center gap-6">
-          <Link to={logoDestination} className="group relative flex items-center">
-            <span className="text-xl font-black italic tracking-tighter uppercase leading-none text-slate-900 dark:text-white">
-              VeriProof
-              <span className="text-[var(--color-accent)] not-italic">.</span>
-            </span>
-            <motion.div
-              className="absolute -bottom-1 left-0 h-[2px] bg-[var(--color-accent)]"
-              initial={false}
-              animate={{ width: isActive(logoDestination) ? "100%" : "0%" }}
-              whileHover={{ width: "100%" }}
-              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            />
-          </Link>
-
-          {/* Forensic status indicator */}
-          <div className="hidden sm:flex items-center gap-3 pl-4 border-l border-slate-200 dark:border-slate-800">
-            <div className="flex items-center gap-1.5">
-              <span className="vp-status-dot" style={{ width: 5, height: 5 }} />
-              <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-slate-500 dark:text-slate-400 font-semibold">
-                Live
-              </span>
-            </div>
-            <span className="hidden xl:inline font-mono text-[10px] tracking-[0.15em] uppercase text-slate-400 dark:text-slate-500">
-              {time.toLocaleTimeString([], { hour12: false })} UTC
-            </span>
-          </div>
-        </div>
+        <div />
 
         {/* ── Center: Nav Links with Pill Indicators (Desktop Only) ── */}
         {primaryNav.length > 0 && (

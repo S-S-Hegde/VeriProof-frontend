@@ -21,6 +21,7 @@ import CursorTracker from "./components/CursorTracker";
 import PageTransition from "./components/PageTransition";
 import ScrollToTop from "./components/ScrollToTop";
 import Lenis from "lenis";
+import "lenis/dist/lenis.css";
 import ErrorBoundary from "./components/common/ErrorBoundary";
 import lazyRetry from "./utils/lazyRetry";
 
@@ -113,7 +114,17 @@ const AnimatedRoutes = () => {
   const location = useLocation();
 
   return (
-    <AnimatePresence mode="popLayout" onExitComplete={() => window.scrollTo(0, 0)}>
+    <AnimatePresence
+      mode="popLayout"
+      onExitComplete={() => {
+        if (window.__lenis) {
+          window.__lenis.scrollTo(0, { immediate: true });
+          window.__lenis.resize();
+        } else {
+          window.scrollTo(0, 0);
+        }
+      }}
+    >
       <Routes location={location} key={location.pathname}>
         {/* Public Access Domain */}
         <Route
@@ -542,13 +553,36 @@ const ScrollProgressBar = React.memo(() => {
   );
 });
 
+// ─── Cinematic Intro Session Guard ──────────────────────────────────────────
+// Strictly enforce intro to play at most ONCE per browser session across all routes.
+const SESSION_INTRO_KEY = "vp-session-intro-seen";
+let sessionIntroAlreadyRan = false;
+
+const isIntroAlreadySeen = () => {
+  if (sessionIntroAlreadyRan) return true;
+  try {
+    return sessionStorage.getItem(SESSION_INTRO_KEY) === "true";
+  } catch {
+    return false;
+  }
+};
+
+const markIntroAsSeen = () => {
+  sessionIntroAlreadyRan = true;
+  try {
+    sessionStorage.setItem(SESSION_INTRO_KEY, "true");
+  } catch {}
+};
+
 const AppContent = () => {
   const { user, isExiting, setIsExiting, logout } = useAuth();
 
-  // Show cinematic intro once per session, only on landing root ('/').
-  // Never block auth routes (/login, /register, etc.) or repeated visits in the same session.
+  // Show cinematic intro strictly once per session, only on the initial landing root ('/').
+  // If the user lands on any other route or has already seen it, intro is permanently suppressed for the session.
   const [showIntro, setShowIntro] = useState(() => {
     if (typeof window === "undefined") return false;
+    if (isIntroAlreadySeen()) return false;
+
     const path = window.location.pathname;
 
     const isAuthRoute =
@@ -558,40 +592,25 @@ const AppContent = () => {
       path === "/forgot-password" ||
       path.startsWith("/reset-password");
 
-    if (isAuthRoute) return false;
+    if (isAuthRoute || path !== "/") {
+      markIntroAsSeen();
+      return false;
+    }
 
-    try {
-      const sessionSeen = sessionStorage.getItem("vp-session-intro-seen");
-      if (sessionSeen) return false;
-    } catch (_) {}
-
-    return path === "/";
+    // First visit to root in this session: mark seen immediately to prevent any re-trigger
+    markIntroAsSeen();
+    return true;
   });
 
   const [isAppVisible, setIsAppVisible] = useState(() => {
     if (typeof window === "undefined") return true;
+    if (isIntroAlreadySeen()) return true;
     const path = window.location.pathname;
-
-    const isAuthRoute =
-      path === "/login" ||
-      path === "/register" ||
-      path.startsWith("/auth") ||
-      path === "/forgot-password" ||
-      path.startsWith("/reset-password");
-
-    if (isAuthRoute) return true;
-
-    try {
-      if (sessionStorage.getItem("vp-session-intro-seen")) return true;
-    } catch (_) {}
-
     return path !== "/";
   });
 
   const handleIntroComplete = () => {
-    try {
-      sessionStorage.setItem("vp-session-intro-seen", "true");
-    } catch (_) {}
+    markIntroAsSeen();
     setShowIntro(false);
     setIsAppVisible(true);
   };
@@ -605,46 +624,50 @@ const AppContent = () => {
   useEffect(() => {
     window.history.scrollRestoration = "manual";
 
-    const isLowPowerDevice =
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+    // Enforce Lenis smooth scrolling across the entire website
+    const lenis = new Lenis({
+      duration: 1.2,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      orientation: "vertical",
+      gestureOrientation: "vertical",
+      smoothWheel: true,
+      wheelMultiplier: 1.0,
+      touchMultiplier: 1.5,
+      infinite: false,
+      autoResize: true,
+    });
 
-    let lenis = null;
-    let tickerCallback = null;
+    window.__lenis = lenis;
 
-    if (!isLowPowerDevice) {
-      lenis = new Lenis({
-        duration: 1.0,
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-        smoothWheel: true,
-      });
+    // Synchronize Lenis scroll position with GSAP ScrollTrigger
+    lenis.on("scroll", ScrollTrigger.update);
 
-      window.__lenis = lenis;
+    const tickerCallback = (time) => {
+      lenis.raf(time * 1000);
+    };
+    gsap.ticker.add(tickerCallback);
+    gsap.ticker.lagSmoothing(0);
+    ScrollTrigger.config({ ignoreMobileResize: true });
 
-      // Synchronize Lenis scroll position with GSAP ScrollTrigger
-      lenis.on("scroll", ScrollTrigger.update);
-
-      tickerCallback = (time) => {
-        lenis.raf(time * 1000);
-      };
-      gsap.ticker.add(tickerCallback);
-      gsap.ticker.lagSmoothing(500, 33);
-      ScrollTrigger.config({ ignoreMobileResize: true });
+    // Handle dynamic DOM resize events to keep Lenis boundaries in sync
+    const resizeObserver = new ResizeObserver(() => {
+      lenis.resize();
+    });
+    if (document.body) {
+      resizeObserver.observe(document.body);
     }
 
     return () => {
-      if (tickerCallback) {
-        gsap.ticker.remove(tickerCallback);
-      }
-      if (lenis) {
-        lenis.destroy();
-        window.__lenis = null;
-      }
+      resizeObserver.disconnect();
+      gsap.ticker.remove(tickerCallback);
+      lenis.destroy();
+      window.__lenis = null;
     };
   }, []);
 
   return (
     <Router>
+      <ScrollToTop />
       <CursorTracker />
       <ScrollProgressBar />
 

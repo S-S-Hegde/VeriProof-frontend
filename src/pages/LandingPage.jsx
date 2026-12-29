@@ -12,6 +12,7 @@ import {
 } from "framer-motion";
 import TerminalBadge from "../components/TerminalBadge";
 import { HeroInteractiveGlobe, getPredictiveContinentalStats } from "../components/3d/InteractiveGlobeBackground";
+import Spiral3DOverview from "../components/3d/Spiral3DOverview";
 import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
 import {
@@ -219,7 +220,6 @@ export default function Demo() {
   const shouldReduceMotion = useReducedMotion();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const [isShutterOpen, setIsShutterOpen] = useState(false);
   const [predictiveData, setPredictiveData] = useState(getPredictiveContinentalStats);
   const [activeContinentIdx, setActiveContinentIdx] = useState(0);
 
@@ -258,7 +258,6 @@ export default function Demo() {
       return;
     }
 
-    const timer = setTimeout(() => setIsShutterOpen(true), 200);
     const ctx = gsap.context(() => {
       gsap.from(".demo-cta-title", {
         y: 80,
@@ -270,49 +269,12 @@ export default function Demo() {
     }, compRef);
 
     return () => {
-      clearTimeout(timer);
       ctx.revert();
     };
   }, [user, navigate]);
 
   return (
     <div ref={compRef} className="overflow-x-hidden w-full">
-      <AnimatePresence>
-        {!isShutterOpen && (
-          <>
-            <motion.div
-              initial={{ x: 0 }}
-              animate={{ x: "-100%" }}
-              transition={{
-                duration: 1.2,
-                ease: [0.76, 0, 0.24, 1],
-                delay: 0.2,
-              }}
-              className="fixed inset-y-0 left-0 w-1/2 bg-[var(--color-text)] z-[60] flex items-center justify-end pr-4"
-              onAnimationComplete={() => setIsShutterOpen(true)}
-            >
-              <span className="text-[var(--color-bg)] text-5xl md:text-7xl font-black italic uppercase tracking-tighter">
-                VERI
-              </span>
-            </motion.div>
-            <motion.div
-              initial={{ x: 0 }}
-              animate={{ x: "100%" }}
-              transition={{
-                duration: 1.2,
-                ease: [0.76, 0, 0.24, 1],
-                delay: 0.2,
-              }}
-              className="fixed inset-y-0 right-0 w-1/2 bg-[var(--color-text)] z-[60] flex items-center justify-start pl-4"
-            >
-              <span className="text-[var(--color-accent)] text-5xl md:text-7xl font-black italic uppercase tracking-tighter">
-                PROOF
-              </span>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
-
       {/* ── Hero Section (Split Layout) ── */}
       <section
         ref={heroSectionRef}
@@ -441,148 +403,8 @@ export default function Demo() {
         </div>
       </section>
 
-      {/* ── The Problem & Solution: Why The Market Needs VeriProof ── */}
-      <section className="relative py-24 lg:py-32 px-6 border-t border-[var(--color-border)]">
-        <div className="max-w-7xl mx-auto">
-          <div className="mb-16 max-w-3xl">
-            <div className="mb-6">
-              <TerminalBadge text="Market_Friction // Threat_Matrix" icon={AlertTriangle} />
-            </div>
-            <TextReveal>
-              <h2 className="text-4xl md:text-6xl font-black italic uppercase tracking-tighter leading-[0.88] text-slate-900 dark:text-white">
-                Why The Market Needs
-                <br />
-                <span className="text-[var(--color-accent)] not-italic">
-                  VeriProof.
-                </span>
-              </h2>
-            </TextReveal>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {/* Card 1: The Resume Inflation Crisis */}
-            <motion.div
-              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 30, scale: 0.96 }}
-              whileInView={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-              className="group border border-[var(--color-border)] p-8 hover:border-red-500/50 hover:bg-red-500/5 transition-all duration-500 relative overflow-hidden"
-            >
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-12 h-12 border border-[var(--color-border)] flex items-center justify-center group-hover:border-red-500 group-hover:text-red-500 transition-colors duration-500">
-                  <AlertTriangle className="w-5 h-5 text-red-500" />
-                </div>
-                <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-red-500 font-bold">
-                  [ PROBLEM // 01 ]
-                </span>
-              </div>
-              <h3 className="text-xl font-black uppercase tracking-tight mb-4 group-hover:text-red-500 transition-colors duration-500 text-slate-900 dark:text-white">
-                The Resume Inflation Crisis
-              </h3>
-              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
-                Over 70% of engineering applicants embellish technical proficiencies or submit AI-generated code samples that they cannot explain, wasting hundreds of engineering hours in dead-end interviews.
-              </p>
-              <div className="absolute bottom-0 left-0 w-0 h-[2px] bg-red-500 group-hover:w-full transition-all duration-700" />
-            </motion.div>
-
-            {/* Card 2: Cryptographic Verification Over Trust */}
-            <motion.div
-              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 30, scale: 0.96 }}
-              whileInView={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="group border border-[var(--color-border)] p-8 hover:border-[var(--color-accent)] hover:bg-[var(--color-accent)]/5 transition-all duration-500 relative overflow-hidden"
-            >
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-12 h-12 border border-[var(--color-border)] flex items-center justify-center group-hover:border-[var(--color-accent)] group-hover:text-[var(--color-accent)] transition-colors duration-500">
-                  <ShieldCheck className="w-5 h-5 text-[var(--color-accent)]" />
-                </div>
-                <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-[var(--color-accent)] font-bold">
-                  [ SOLUTION // 02 ]
-                </span>
-              </div>
-              <h3 className="text-xl font-black uppercase tracking-tight mb-4 group-hover:text-[var(--color-accent)] transition-colors duration-500 text-slate-900 dark:text-white">
-                Cryptographic Verification Over Trust
-              </h3>
-              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
-                Instead of trusting static PDF resumes, VeriProof cryptographically binds code provenance directly to candidate profiles, ensuring 100% authenticity before a recruiter ever clicks schedule.
-              </p>
-              <div className="absolute bottom-0 left-0 w-0 h-[2px] bg-[var(--color-accent)] group-hover:w-full transition-all duration-700" />
-            </motion.div>
-
-            {/* Card 3: Zero-Knowledge Auditing */}
-            <motion.div
-              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 30, scale: 0.96 }}
-              whileInView={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-              className="group border border-[var(--color-border)] p-8 hover:border-emerald-500/50 hover:bg-emerald-500/5 transition-all duration-500 relative overflow-hidden"
-            >
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-12 h-12 border border-[var(--color-border)] flex items-center justify-center group-hover:border-emerald-500 group-hover:text-emerald-500 transition-colors duration-500">
-                  <Shield className="w-5 h-5 text-emerald-500" />
-                </div>
-                <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-emerald-500 font-bold">
-                  [ ZERO_KNOWLEDGE // 03 ]
-                </span>
-              </div>
-              <h3 className="text-xl font-black uppercase tracking-tight mb-4 group-hover:text-emerald-500 transition-colors duration-500 text-slate-900 dark:text-white">
-                Zero-Knowledge Proof Ledger
-              </h3>
-              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
-                Recruiters and hiring managers independently verify engineering authenticity and commit provenance without exposing candidates' private proprietary codebases or company intellectual property.
-              </p>
-              <div className="absolute bottom-0 left-0 w-0 h-[2px] bg-emerald-500 group-hover:w-full transition-all duration-700" />
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── How It Works (The 3-Step Protocol) ── */}
-      <section className="relative py-32 lg:py-44 px-6 border-t border-[var(--color-border)]">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,var(--color-accent),transparent_60%)] opacity-[0.03] pointer-events-none" />
-
-        <div className="max-w-7xl mx-auto">
-          <div className="mb-20 max-w-3xl">
-            <div className="mb-6">
-              <TerminalBadge text="How_It_Works" icon={Sparkles} />
-            </div>
-            <TextReveal>
-              <h2 className="text-4xl md:text-6xl font-black italic uppercase tracking-tighter leading-[0.85]">
-                Three Steps To
-                <br />
-                <span className="text-[var(--color-accent)] not-italic">
-                  Verified Truth.
-                </span>
-              </h2>
-            </TextReveal>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-1">
-            <ProcessStep
-              num="01"
-              icon={Fingerprint}
-              title="CONNECT IDENTITY"
-              desc="Securely link developer GitHub handles and candidate portfolios via cryptographic handshakes, mapping authentic commit provenance to a verified profile."
-              index={0}
-            />
-            <ProcessStep
-              num="02"
-              icon={Scan}
-              title="FORENSIC CODE ANALYSIS"
-              desc="Our engine parses deep repository metadata, author signatures, and structural complexity metrics rather than relying on easily manipulated resume keywords."
-              index={1}
-            />
-            <ProcessStep
-              num="03"
-              icon={Shield}
-              title="ISSUE IMMUTABLE PROOF"
-              desc="Generates a tamper-proof, verifiable candidate credential and audit ledger that technical recruiters and engineering managers can trust instantly."
-              index={2}
-            />
-          </div>
-        </div>
-      </section>
+      {/* ── 3D Spiral Protocol Overview: The Six Pillars of Cryptographic Truth ── */}
+      <Spiral3DOverview />
 
       <section className="relative py-32 lg:py-44 px-6 border-t border-[var(--color-border)]">
         <div className="max-w-7xl mx-auto">
