@@ -38,6 +38,26 @@ import {
   Edit3,
 } from "lucide-react";
 
+export const extractTextValue = (field, fallback = "") => {
+  if (field === null || field === undefined) return fallback;
+  if (typeof field === "string") return field || fallback;
+  if (typeof field === "number" || typeof field === "boolean") return String(field);
+  if (Array.isArray(field)) {
+    const joined = field
+      .map((item) => extractTextValue(item, ""))
+      .filter(Boolean)
+      .join(", ");
+    return joined || fallback;
+  }
+  if (typeof field === "object") {
+    if ("value" in field) {
+      return extractTextValue(field.value, fallback);
+    }
+    return fallback;
+  }
+  return fallback;
+};
+
 export const getCertificateProofUrl = (cert) => {
   if (!cert) return "";
   if (
@@ -173,11 +193,11 @@ export default function CertificationsPage() {
   const openFixModal = (cert) => {
     setFixingCert(cert);
     setFixFormData({
-      title: cert.title_as_printed || cert.title || "",
-      issuer: cert.issuer_as_printed || cert.issuer || "",
-      recipient_name: cert.recipient_name || cert.recipient_as_printed || "",
+      title: extractTextValue(cert.title_as_printed) || extractTextValue(cert.title) || "",
+      issuer: extractTextValue(cert.issuer_as_printed) || extractTextValue(cert.issuer) || "",
+      recipient_name: extractTextValue(cert.recipient_name) || extractTextValue(cert.recipient_as_printed) || "",
       issueDate: cert.issueDate ? String(cert.issueDate).split("T")[0] : "",
-      credentialId: cert.credentialId || cert.identifiers?.[0]?.value || "",
+      credentialId: extractTextValue(cert.credentialId) || extractTextValue(cert.identifiers?.[0]?.value) || "",
     });
   };
 
@@ -331,11 +351,12 @@ export default function CertificationsPage() {
   const filteredCertificates = certificates.filter((cert) => {
     const q = searchQuery.toLowerCase();
     const matchesSearch =
-      cert.title?.toLowerCase().includes(q) ||
-      cert.issuer?.toLowerCase().includes(q) ||
-      cert.credentialId?.toLowerCase().includes(q) ||
-      cert.recipient_as_printed?.toLowerCase().includes(q) ||
-      (cert.skills || []).some((s) => s.toLowerCase().includes(q));
+      extractTextValue(cert.title).toLowerCase().includes(q) ||
+      extractTextValue(cert.issuer).toLowerCase().includes(q) ||
+      extractTextValue(cert.credentialId).toLowerCase().includes(q) ||
+      extractTextValue(cert.recipient_as_printed).toLowerCase().includes(q) ||
+      extractTextValue(cert.recipient_name).toLowerCase().includes(q) ||
+      (cert.skills || []).some((s) => extractTextValue(s).toLowerCase().includes(q));
 
     if (!matchesSearch) return false;
 
@@ -532,27 +553,28 @@ export default function CertificationsPage() {
                       )}
                     </div>
                     <span className="text-[10px] font-mono text-[#0a0f24]/50 dark:text-slate-500 uppercase">
-                      {cert.document_type || cert.certificate_type || "Certificate"}
+                      {(extractTextValue(cert.document_type) || extractTextValue(cert.certificate_type) || "Certificate").replace(/_/g, " ")}
                     </span>
                   </div>
 
                   {/* Title as printed (Never invented) */}
                   <h3 className="text-lg font-mono font-bold text-[#0a0f24] dark:text-white leading-snug">
-                    {cert.title_as_printed || cert.title || "Not stated on certificate"}
+                    {extractTextValue(cert.title_as_printed) || extractTextValue(cert.title) || "Not stated on certificate"}
                   </h3>
 
                   {/* Issuer as printed */}
                   <p className="text-xs font-mono text-[#0a0f24]/70 dark:text-slate-400 mt-1">
-                    {cert.issuer_as_printed || cert.issuer || "Not stated on certificate"}
-                    {cert.issuer_canonical && cert.issuer_canonical !== (cert.issuer_as_printed || cert.issuer) && (
-                      <span className="text-slate-500 text-[10px] ml-1">({cert.issuer_canonical})</span>
+                    {extractTextValue(cert.issuer_as_printed) || extractTextValue(cert.issuer) || "Not stated on certificate"}
+                    {extractTextValue(cert.issuer_canonical) &&
+                      extractTextValue(cert.issuer_canonical) !== (extractTextValue(cert.issuer_as_printed) || extractTextValue(cert.issuer)) && (
+                      <span className="text-slate-500 text-[10px] ml-1">({extractTextValue(cert.issuer_canonical)})</span>
                     )}
                   </p>
 
                   {/* Recipient Name as printed */}
-                  {(cert.recipient_name || cert.recipient_as_printed) && (
+                  {(extractTextValue(cert.recipient_name) || extractTextValue(cert.recipient_as_printed)) && (
                     <p className="text-[11px] font-mono text-[#0a0f24]/60 dark:text-slate-400 mt-1">
-                      Recipient: <span className="font-semibold text-[#0a0f24] dark:text-slate-200">{cert.recipient_name || cert.recipient_as_printed}</span>
+                      Recipient: <span className="font-semibold text-[#0a0f24] dark:text-slate-200">{extractTextValue(cert.recipient_name) || extractTextValue(cert.recipient_as_printed)}</span>
                     </p>
                   )}
 
@@ -591,21 +613,21 @@ export default function CertificationsPage() {
                       {cert.identifiers.map((id, i) => (
                         <div key={i} className="flex justify-between items-baseline gap-2">
                           <span className="text-[#0a0f24]/50 dark:text-slate-500 text-[9px] uppercase truncate">
-                            {id.label_as_printed || id.label || "Identifier"}
+                            {extractTextValue(id.label_as_printed) || extractTextValue(id.label) || "Identifier"}
                           </span>
                           <span className="font-bold text-[#00a3c4] break-all select-all text-right">
-                            {id.value}
+                            {extractTextValue(id.value, "—")}
                           </span>
                         </div>
                       ))}
                     </div>
-                  ) : cert.credentialId ? (
+                  ) : extractTextValue(cert.credentialId) ? (
                     <div className="mt-3 text-[11px] font-mono">
                       <span className="text-[#0a0f24]/50 dark:text-slate-500 block text-[9px] uppercase">
                         Credential / ID
                       </span>
                       <span className="font-bold text-[#00a3c4] break-all select-all">
-                        {cert.credentialId}
+                        {extractTextValue(cert.credentialId)}
                       </span>
                     </div>
                   ) : null}
@@ -615,16 +637,16 @@ export default function CertificationsPage() {
                     <div className="mt-3 p-2.5 rounded bg-[#0a0f24]/[0.03] dark:bg-white/[0.03] border border-[#0a0f24]/10 dark:border-white/10 font-mono text-[11px] space-y-1">
                       {cert.scores.map((sc, i) => (
                         <div key={i} className="flex justify-between items-center text-[10px]">
-                          <span className="text-[#0a0f24]/70 dark:text-slate-400">{sc.label_as_printed || sc.label || "Score"}:</span>
+                          <span className="text-[#0a0f24]/70 dark:text-slate-400">{extractTextValue(sc.label_as_printed) || extractTextValue(sc.label) || "Score"}:</span>
                           <span className="text-[#00d4ff] font-bold">
-                            {sc.value}{sc.max ? `/${sc.max}` : ""}{sc.unit ? ` ${sc.unit}` : ""}
+                            {extractTextValue(sc.value)}{extractTextValue(sc.max) ? `/${extractTextValue(sc.max)}` : ""}{extractTextValue(sc.unit) ? ` ${extractTextValue(sc.unit)}` : ""}
                           </span>
                         </div>
                       ))}
-                      {cert.grade_or_level && (
+                      {extractTextValue(cert.grade_or_level) && (
                         <div className="flex justify-between items-center text-[10px] pt-1 border-t border-[#0a0f24]/10 dark:border-white/10">
                           <span className="text-amber-500 dark:text-amber-400">Honours / Grade:</span>
-                          <span className="text-amber-500 dark:text-amber-400 font-bold">{cert.grade_or_level}</span>
+                          <span className="text-amber-500 dark:text-amber-400 font-bold">{extractTextValue(cert.grade_or_level)}</span>
                         </div>
                       )}
                     </div>
@@ -667,8 +689,8 @@ export default function CertificationsPage() {
                         <div className="mt-1.5 p-2 rounded bg-[#0a0f24]/[0.03] dark:bg-white/[0.02] border border-[#0a0f24]/10 dark:border-white/10 text-[10px] font-mono space-y-1">
                           {cert.extras.map((ex, idx) => (
                             <div key={idx} className="flex justify-between gap-2">
-                              <span className="text-[#0a0f24]/60 dark:text-slate-400 truncate">{ex.label_as_printed}:</span>
-                              <span className="text-[#0a0f24] dark:text-slate-200 text-right break-words font-medium">{ex.value}</span>
+                              <span className="text-[#0a0f24]/60 dark:text-slate-400 truncate">{extractTextValue(ex.label_as_printed, "Detail")}:</span>
+                              <span className="text-[#0a0f24] dark:text-slate-200 text-right break-words font-medium">{extractTextValue(ex.value, "—")}</span>
                             </div>
                           ))}
                         </div>
@@ -767,17 +789,22 @@ export default function CertificationsPage() {
                   </div>
 
                   <div className="flex items-center gap-1">
-                    {cert.verification_urls && cert.verification_urls.length > 0 && (
-                      <a
-                        href={cert.verification_urls[0]}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="p-1 text-[#0a0f24]/40 dark:text-slate-500 hover:text-[#00d4ff] transition-colors"
-                        title="Open issuer verification page"
-                      >
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
-                    )}
+                    {(() => {
+                      const firstUrl = cert.verification_urls?.[0];
+                      const verificationHref =
+                        typeof firstUrl === "string" ? firstUrl : firstUrl?.url;
+                      return typeof verificationHref === "string" && verificationHref.trim() ? (
+                        <a
+                          href={verificationHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="p-1 text-[#0a0f24]/40 dark:text-slate-500 hover:text-[#00d4ff] transition-colors"
+                          title="Open issuer verification page"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      ) : null;
+                    })()}
                     <button
                       type="button"
                       onClick={() => handleDeleteRequest(cert._id)}
@@ -972,7 +999,7 @@ export default function CertificationsPage() {
                       Title As Printed
                     </span>
                     <strong className="text-base text-white font-bold">
-                      {selectedDrawerCert.title_as_printed || selectedDrawerCert.title}
+                      {extractTextValue(selectedDrawerCert.title_as_printed) || extractTextValue(selectedDrawerCert.title) || "Not stated on certificate"}
                     </strong>
                   </div>
 
@@ -981,7 +1008,7 @@ export default function CertificationsPage() {
                       Issuer As Printed
                     </span>
                     <span className="text-slate-200">
-                      {selectedDrawerCert.issuer_as_printed || selectedDrawerCert.issuer}
+                      {extractTextValue(selectedDrawerCert.issuer_as_printed) || extractTextValue(selectedDrawerCert.issuer) || "Not stated on certificate"}
                     </span>
                   </div>
 
@@ -990,35 +1017,35 @@ export default function CertificationsPage() {
                       Recipient As Printed
                     </span>
                     <span className="text-slate-200">
-                      {selectedDrawerCert.recipient_as_printed || "Not stated on certificate"}
+                      {extractTextValue(selectedDrawerCert.recipient_as_printed) || extractTextValue(selectedDrawerCert.recipient_name) || "Not stated on certificate"}
                     </span>
                   </div>
 
-                  {selectedDrawerCert.signatory && (
+                  {extractTextValue(selectedDrawerCert.signatory) && (
                     <div>
                       <span className="text-[10px] text-slate-500 uppercase block">Signatory</span>
-                      <span className="text-slate-300">{selectedDrawerCert.signatory}</span>
+                      <span className="text-slate-300">{extractTextValue(selectedDrawerCert.signatory)}</span>
                     </div>
                   )}
 
-                  {selectedDrawerCert.session_or_period && (
+                  {(extractTextValue(selectedDrawerCert.period_or_session) || extractTextValue(selectedDrawerCert.session_or_period)) && (
                     <div>
                       <span className="text-[10px] text-slate-500 uppercase block">
                         Session / Duration
                       </span>
                       <span className="text-slate-300">
-                        {selectedDrawerCert.session_or_period}
+                        {extractTextValue(selectedDrawerCert.period_or_session) || extractTextValue(selectedDrawerCert.session_or_period)}
                       </span>
                     </div>
                   )}
 
-                  {selectedDrawerCert.credentialId && (
+                  {extractTextValue(selectedDrawerCert.credentialId) && (
                     <div>
                       <span className="text-[10px] text-slate-500 uppercase block">
                         Credential ID / Roll Number
                       </span>
                       <code className="text-[#00d4ff] select-all font-bold">
-                        {selectedDrawerCert.credentialId}
+                        {extractTextValue(selectedDrawerCert.credentialId)}
                       </code>
                     </div>
                   )}
@@ -1056,8 +1083,8 @@ export default function CertificationsPage() {
                       <span className="text-[10px] text-slate-500 uppercase block">Identifiers</span>
                       {selectedDrawerCert.identifiers.map((id, idx) => (
                         <div key={idx} className="flex justify-between text-[11px]">
-                          <span className="text-slate-400">{id.label_as_printed}:</span>
-                          <code className="text-[#00d4ff] font-bold">{id.value}</code>
+                          <span className="text-slate-400">{extractTextValue(id.label_as_printed, "Identifier")}:</span>
+                          <code className="text-[#00d4ff] font-bold">{extractTextValue(id.value, "—")}</code>
                         </div>
                       ))}
                     </div>
@@ -1069,9 +1096,9 @@ export default function CertificationsPage() {
                       <span className="text-[10px] text-slate-500 uppercase block">Scores & Assessments</span>
                       {selectedDrawerCert.scores.map((sc, idx) => (
                         <div key={idx} className="flex justify-between text-[11px]">
-                          <span className="text-slate-400">{sc.label_as_printed}:</span>
+                          <span className="text-slate-400">{extractTextValue(sc.label_as_printed, "Score")}:</span>
                           <span className="text-emerald-400 font-bold">
-                            {sc.value}{sc.max ? `/${sc.max}` : ""}{sc.unit ? ` ${sc.unit}` : ""}
+                            {extractTextValue(sc.value)}{extractTextValue(sc.max) ? `/${extractTextValue(sc.max)}` : ""}{extractTextValue(sc.unit) ? ` ${extractTextValue(sc.unit)}` : ""}
                           </span>
                         </div>
                       ))}
@@ -1087,8 +1114,8 @@ export default function CertificationsPage() {
                       <div className="p-2.5 rounded bg-white/[0.02] border border-white/10 space-y-1 max-h-40 overflow-y-auto">
                         {selectedDrawerCert.extras.map((ex, idx) => (
                           <div key={idx} className="flex justify-between text-[10px]">
-                            <span className="text-slate-400">{ex.label_as_printed}:</span>
-                            <span className="text-slate-200 text-right">{ex.value}</span>
+                            <span className="text-slate-400">{extractTextValue(ex.label_as_printed, "Detail")}:</span>
+                            <span className="text-slate-200 text-right">{extractTextValue(ex.value, "—")}</span>
                           </div>
                         ))}
                       </div>
@@ -1174,10 +1201,10 @@ export default function CertificationsPage() {
                 <div className="p-4 border-b border-white/10 flex items-center justify-between gap-4 shrink-0">
                   <div className="truncate">
                     <h3 className="text-sm font-mono font-bold truncate">
-                      {previewCert.title_as_printed || previewCert.title}
+                      {extractTextValue(previewCert.title_as_printed) || extractTextValue(previewCert.title) || "Certificate"}
                     </h3>
                     <p className="text-[11px] font-mono text-slate-400">
-                      {previewCert.issuer_as_printed || previewCert.issuer}
+                      {extractTextValue(previewCert.issuer_as_printed) || extractTextValue(previewCert.issuer)}
                     </p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
