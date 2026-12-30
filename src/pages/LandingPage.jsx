@@ -274,7 +274,7 @@ export default function Demo() {
   }, [user, navigate]);
 
   return (
-    <div ref={compRef} className="overflow-x-hidden w-full">
+    <div ref={compRef} className="overflow-x-clip w-full">
       {/* ── Hero Section (Split Layout) ── */}
       <section
         ref={heroSectionRef}
