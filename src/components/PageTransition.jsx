@@ -12,9 +12,11 @@ import { motion, useReducedMotion } from "framer-motion";
 const pageVariants = {
   initial: {
     opacity: 0,
+    y: 6,
   },
   animate: {
     opacity: 1,
+    y: 0,
     transition: {
       duration: 0.16,
       ease: [0.22, 1, 0.36, 1],
@@ -47,6 +49,9 @@ export default function PageTransition({ children }) {
       style={{
         width: "100%",
         minHeight: "100%",
+        willChange: "transform, opacity",
+        transform: "translate3d(0, 0, 0)",
+        backfaceVisibility: "hidden",
       }}
       className="page-transition-wrapper flex flex-col flex-1"
     >
