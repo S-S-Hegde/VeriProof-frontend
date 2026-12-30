@@ -237,7 +237,7 @@ const ExamLobby = ({
           </div>
 
           <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
-            VeriProof enforces strict proof dependencies. To take your assessment, you must select and link your GitHub repositories for your resume projects and upload at least one verified certificate.
+            VeriProof enforces strict proof dependencies. To take your assessment, you must select and link your GitHub repositories for your resume projects.
           </p>
 
           <div className="space-y-3 pt-2">
@@ -265,35 +265,6 @@ const ExamLobby = ({
                   className="vp-btn vp-btn-accent text-[10px] py-1.5 px-3 gap-1 cursor-pointer shrink-0"
                 >
                   <span>Link Repos</span>
-                  <ArrowRight className="w-3 h-3" />
-                </button>
-              )}
-            </div>
-
-            {/* Certificate Dependency */}
-            <div className="p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-card)] flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <Award className={`w-5 h-5 ${workflowState.hasCertificatesVerified ? "text-emerald-400" : "text-amber-400"}`} />
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-tight text-[var(--color-text)]">
-                    2. Upload & Verify Certificates
-                  </p>
-                  <p className="text-[10px] text-[var(--color-muted)]">
-                    {workflowState.hasCertificatesVerified ? "At least one certificate has been verified by AI" : "Upload credentials mentioned in your resume for verification"}
-                  </p>
-                </div>
-              </div>
-
-              {workflowState.hasCertificatesVerified ? (
-                <span className="text-[10px] font-mono text-emerald-400 flex items-center gap-1 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/30">
-                  <CheckCircle2 className="w-3.5 h-3.5" /> Complete
-                </span>
-              ) : (
-                <button
-                  onClick={() => navigate("/certifications")}
-                  className="vp-btn vp-btn-accent text-[10px] py-1.5 px-3 gap-1 cursor-pointer shrink-0"
-                >
-                  <span>Verify Certs</span>
                   <ArrowRight className="w-3 h-3" />
                 </button>
               )}

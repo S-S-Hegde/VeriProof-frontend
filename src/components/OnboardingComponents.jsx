@@ -54,7 +54,7 @@ const PREREQUISITES = {
   analysis: "Complete resume upload to unlock automated claim extraction",
   repo: "Select and link GitHub repositories for projects extracted from your resume",
   certs: "Upload and verify certificates for credentials claimed on your resume",
-  assessment: "Link resume project repositories and verify certificates to unlock technical assessment",
+  assessment: "Link resume project repositories to unlock technical assessment",
   verified: "Pass technical assessments to unlock final verification report",
 };
 
@@ -629,7 +629,7 @@ export const ResumeStatusCard = ({ resumeUrl, resumeStatus, analysisState, user,
                     type="button"
                     onClick={() => { window.location.href = "/exams"; }}
                     className="vp-btn text-[10px] py-2 px-4 gap-1.5 cursor-pointer bg-amber-500/10 text-amber-300 border border-amber-500/30 hover:bg-amber-500/20"
-                    title="Prerequisites pending: Link resume project repos & verify certificates"
+                    title="Prerequisites pending: Link resume project repos"
                   >
                     <Lock className="w-3 h-3 text-amber-400" /> Assessment Locked (Prerequisites Pending)
                   </button>
